@@ -8,7 +8,7 @@ const CACHE = 'bunnybridges-' + BUILD;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
-    .then(c => c.addAll(['./', './flutter_bootstrap.js', './main.dart.js', './manifest.json'].map(u => new Request(u, {cache: 'reload'}))))
+    .then(c => c.addAll(['./', './flutter_bootstrap.js', './boot.js', './main.dart.js', './manifest.json'].map(u => new Request(u, {cache: 'reload'}))))
     .catch(() => {})
     .then(() => self.skipWaiting()));
 });
