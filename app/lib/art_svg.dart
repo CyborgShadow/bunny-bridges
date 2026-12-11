@@ -164,6 +164,7 @@ const bridgeSvg =
 /// Line icons (24×24), tinted when drawn.
 const icons = <String, String>{
   'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  'drag': '<circle cx="5" cy="12" r="3"/><path d="M9 12h11M17 9l3 3-3 3"/>',
   'undo': '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   'hint': '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>',
   'menu': '<path d="M4 7h16M4 12h16M4 17h16"/>',

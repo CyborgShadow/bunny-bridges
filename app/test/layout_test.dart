@@ -68,6 +68,7 @@ void main() {
         Future<void> shot(String name) async {
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 400));
+          await tester.pump(const Duration(milliseconds: 500)); // bridges finish building, bunnies pop out
           expect(tester.takeException(), isNull, reason: '${e.key} $name');
           if (shots && !dark || shots && e.key == 'phone412-hugetext') {
             await expectLater(
