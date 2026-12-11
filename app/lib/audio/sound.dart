@@ -47,7 +47,7 @@ class Sound {
     if (l == null || l.isEmpty) return;
     final src = name == 'place'
         ? l[arg % l.length]
-        : name == 'paw'
+        : name == 'knock'
         ? l[_rnd.nextInt(l.length)]
         : l[0];
     _b.play(src);

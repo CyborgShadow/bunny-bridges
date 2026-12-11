@@ -39,6 +39,9 @@ String dayLabel(DateTime d) => '${_days[d.weekday - 1]}, ${_months[d.month - 1]}
 
 const dailySize = 2, dailyDiff = 1;
 
+/// How long a new bridge takes to build across, in milliseconds.
+const growMs = 260;
+
 class PuzzleState {
   String kind; // level, daily, free
   int size, d, w, h;
@@ -215,6 +218,7 @@ class Game extends ChangeNotifier {
   List<int> hlEdges = [];
   List<int> hlIslands = [];
   int sel = -1; // selected island
+  int buildFrom = -1; // the burrow the last bridge was built from, for its animation
   int mascot = 0;
   int mascotPulse = 0;
   bool mascotBad = false;
@@ -377,8 +381,9 @@ class Game extends ChangeNotifier {
       click();
     } else if (sel >= 0 && st.board.edgeBetween(sel, i) != null) {
       final e = st.board.edgeBetween(sel, i)!;
+      final from = sel;
       sel = -1;
-      cycle(e);
+      cycle(e, from: from);
       return;
     } else {
       sel = i;
@@ -395,8 +400,9 @@ class Game extends ChangeNotifier {
   }
 
   /// Add a bridge on edge [e] (0, 1, 2, then back to 0).
-  void cycle(int e) {
+  void cycle(int e, {int from = -1}) {
     if (!playable) return;
+    buildFrom = from;
     final st = s!, b = st.board;
     sel = -1;
     final nv = st.v[e] == 2 ? 0 : st.v[e] + 1;
@@ -424,7 +430,11 @@ class Game extends ChangeNotifier {
       buzz('tap');
       msg = '';
     } else {
-      play('place', nv * 3 + ends.fold<int>(0, (a, i) => a + b.isl[i].need) % 3);
+      play('knock');
+      Future.delayed(
+        const Duration(milliseconds: growMs - 40),
+        () => play('place', nv * 3 + ends.fold<int>(0, (a, i) => a + b.isl[i].need) % 3),
+      );
       buzz('place');
       final full = ends.where((i) => st.count(i) == b.isl[i].need).toList();
       final over = ends.where((i) => st.count(i) > b.isl[i].need).toList();
@@ -432,42 +442,19 @@ class Game extends ChangeNotifier {
         msg = 'That burrow has more bridges than its number now.';
         react('think');
       } else if (full.isNotEmpty) {
-        for (final i in full) {
-          _fx('pop', i);
-        }
-        Future.delayed(const Duration(milliseconds: 90), () => play('pop'));
+        // wait for the bridge to finish building before the bunny pops out
+        Future.delayed(const Duration(milliseconds: growMs), () {
+          for (final i in full) {
+            _fx('pop', i);
+          }
+          play('pop');
+          buzz('place');
+        });
         react('good');
         msg = _rnd.nextInt(3) == 0 ? _cheer[_rnd.nextInt(_cheer.length)] : msg;
       }
     }
     _check();
-  }
-
-  /// Drag from burrow [i] in display direction ([dx], [dy]); [toDisplay] maps
-  /// grid (row, col) to the direction it appears on screen.
-  void dragFrom(int i, double dx, double dy, (double, double) Function(int dr, int dc) toDisplay) {
-    if (!playable) return;
-    final st = s!, b = st.board;
-    int? best;
-    var bestDot = .7;
-    final len = math.sqrt(dx * dx + dy * dy);
-    if (len == 0) return;
-    for (final e in b.inc[i]) {
-      final j = b.other(e, i);
-      final dr = (b.isl[j].r - b.isl[i].r).sign, dc = (b.isl[j].c - b.isl[i].c).sign;
-      final (x, y) = toDisplay(dr, dc);
-      final dot = (x * dx + y * dy) / len;
-      if (dot > bestDot) {
-        bestDot = dot;
-        best = e;
-      }
-    }
-    if (best == null) {
-      play('clear');
-      say('No burrow that way.');
-      return;
-    }
-    cycle(best);
   }
 
   void _check() {

@@ -111,7 +111,7 @@ class Mix {
     }
   }
 
-  /// Short filtered noise click (paw taps).
+  /// Short filtered noise click (wooden knocks).
   void tick(double freq, double v, double t, math.Random rnd) {
     final start = (t * sampleRate).round(), len = (.08 * sampleRate).round();
     final f = _Biquad.bandpass(freq, 4);
@@ -197,11 +197,15 @@ Map<String, List<Float32List>> renderSfx() {
     return m.finish(gain: .7);
   }
 
-  out['paw'] = [
-    for (var k = 0; k < 4; k++)
-      one(.5, (m) {
-        m.tick(2600 + rnd.nextDouble() * 900, .16, 0, rnd);
-        m.tone(1300 + rnd.nextDouble() * 200, 0, .05, v: .015);
+  // soft wooden knocks as the planks go down
+  out['knock'] = [
+    for (var k = 0; k < 3; k++)
+      one(.6, (m) {
+        for (var p = 0; p < 4; p++) {
+          final t = p * .06;
+          m.tick(700 + rnd.nextDouble() * 300 + p * 60, .5, t, rnd);
+          m.tone(240 + p * 18 + k * 10, t, .05, type: 'triangle', v: .11);
+        }
       }),
   ];
   out['clear'] = [one(.6, (m) => m.tone(420, 0, .1, type: 'triangle', from: 560, v: .12))];

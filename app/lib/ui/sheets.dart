@@ -324,12 +324,12 @@ Widget howSheet(BuildContext c, Game g) {
         b('one network'),
         const TextSpan(text: ', so any bunny can hop to any other.'),
       ]),
-      line(LineIcon('grid', color: p.ink, size: 34), [
+      line(LineIcon('drag', color: p.ink, size: 34), [
         b('Drag'),
         const TextSpan(text: ' from a burrow toward a neighbor, or '),
         b('tap'),
         const TextSpan(text: ' two burrows, or tap the gap between them. '),
-        const TextSpan(text: 'Once adds a bridge, twice makes it double, a third time takes it down.'),
+        const TextSpan(text: 'Do it again for a double bridge, and a third time to take it down.'),
       ]),
       line(const HeartIcon(size: 34), [const TextSpan(text: 'Each puzzle has one answer, found by logic alone.')]),
       Btn('Got it', hot: true, onTap: g.close),
