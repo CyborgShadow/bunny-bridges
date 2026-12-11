@@ -439,11 +439,13 @@ class _BurrowState extends State<_Burrow> with TickerProviderStateMixin {
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFFFFFFFF), width: math.max(1.5, d * .04)),
                   ),
-                  child: Text(
-                    w.countdown ? '✓' : '${w.need}',
-                    textScaler: TextScaler.noScaling,
-                    style: fredoka(d * .26, const Color(0xFFFFFFFF), weight: 700, height: 1),
-                  ),
+                  child: w.countdown
+                      ? LineIcon('check', color: const Color(0xFFFFFFFF), size: d * .28, stroke: 3.6)
+                      : Text(
+                          '${w.need}',
+                          textScaler: TextScaler.noScaling,
+                          style: fredoka(d * .26, const Color(0xFFFFFFFF), weight: 700, height: 1),
+                        ),
                 ),
               ),
             ],
