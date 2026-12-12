@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bunny_bridges/game.dart';
 import 'package:bunny_bridges/main.dart';
+import 'package:bunny_bridges/ui/widgets.dart';
 
 const devices = <String, (Size, double, EdgeInsets)>{
   'small320': (Size(320, 568), 1.0, EdgeInsets.only(top: 20)),
@@ -34,6 +35,8 @@ Future<void> loadFonts() async {
 void main() {
   final shots = Platform.environment['SHOTS'] == '1';
   setUpAll(loadFonts);
+  // The web build shows an "All games" link on the title screen; check it fits everywhere.
+  showSiteLink = true;
 
   for (final e in devices.entries) {
     for (final dark in [false, true]) {
@@ -79,6 +82,10 @@ void main() {
         }
 
         await shot('1-start');
+        expect(find.widgetWithText(BackPill, 'All games'), findsOneWidget);
+        expect(find.widgetWithText(BackPill, 'Menu'), findsNothing);
+        final allGames = tester.getSize(find.widgetWithText(BackPill, 'All games'));
+        expect(allGames.width >= 44 && allGames.height >= 44, isTrue, reason: '${e.key} All games $allGames');
         g.sheet = Sheet.none;
         g.notifyListeners();
         await shot('2-game');
@@ -89,6 +96,21 @@ void main() {
         g.hint();
         g.tapIsland(1);
         await shot('3-moves');
+        // the Menu button goes back to the title screen and keeps the puzzle as it was
+        final menu = find.widgetWithText(BackPill, 'Menu');
+        expect(menu, findsOneWidget);
+        expect(find.widgetWithText(BackPill, 'All games'), findsNothing);
+        final menuSize = tester.getSize(menu);
+        expect(menuSize.width >= 44 && menuSize.height >= 44, isTrue, reason: '${e.key} Menu $menuSize');
+        final before = [...g.s!.v], time = g.s!.time;
+        await tester.tap(menu);
+        await tester.pump();
+        expect(g.sheet, Sheet.start);
+        expect(g.s!.v, before);
+        expect(g.s!.time, time);
+        await shot('3b-back');
+        g.sheet = Sheet.none;
+        g.notifyListeners();
         g.clearSelection();
         for (final s in [Sheet.drawer, Sheet.menu, Sheet.how, Sheet.stats]) {
           g.open(s);

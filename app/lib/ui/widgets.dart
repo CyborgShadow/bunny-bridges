@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -306,4 +307,70 @@ class _BobState extends State<Bob> with SingleTickerProviderStateMixin {
       },
     );
   }
+}
+
+/// Whether to show the "All games" link back to cyborgshadow.com. Only the web
+/// build shows it; tests flip it on to check the layout.
+bool showSiteLink = kIsWeb;
+
+/// Small chevron-and-label button in the top-left corner: "All games" on the
+/// title screen (web only) and "Menu" while playing.
+class BackPill extends StatelessWidget {
+  final String text;
+  final String label;
+  final VoidCallback onTap;
+  final double size;
+  const BackPill(this.text, {super.key, required this.label, required this.onTap, this.size = 44});
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    return Press(
+      onTap: onTap,
+      color: p.surf,
+      shadow: p.line,
+      label: label,
+      radius: 999,
+      minHeight: size,
+      padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: size,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomPaint(size: const Size(10, 16), painter: _Chevron(p.ink)),
+              const SizedBox(width: 7),
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Text(text, maxLines: 1, softWrap: false, style: fredoka(16, p.ink, height: 1)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Chevron extends CustomPainter {
+  final Color c;
+  _Chevron(this.c);
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width - 1.5, 1.5)
+        ..lineTo(1.5, size.height / 2)
+        ..lineTo(size.width - 1.5, size.height - 1.5),
+      Paint()
+        ..color = c
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.8
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _Chevron old) => old.c != c;
 }
