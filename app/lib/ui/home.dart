@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../art.dart';
 import '../engine.dart' show sizeName;
@@ -49,6 +50,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         g.playPressed();
       } else if (g.sheet != Sheet.none) {
         g.close();
+      } else {
+        g.backToMenu();
       }
       return KeyEventResult.handled;
     }
@@ -74,10 +77,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final wide = !narrow || landscapeShort;
     final pad = mq.padding;
     final edge = narrow ? 8.0 : 16.0;
-    final headerH = narrow ? 40.0 : 48.0;
+    // Header buttons (plus their 3px drop shadow) are at least 44 tall to tap.
+    final headerH = narrow ? 44.0 : 48.0;
+    final btn = narrow ? 41.0 : 44.0;
     final top = math.max(narrow ? 8.0 : 12.0, pad.top);
     final hh = top + headerH;
     final s = g.s;
+    final onStart = g.sheet == Sheet.start;
 
     final header = Padding(
       padding: EdgeInsets.fromLTRB(math.max(edge, pad.left), top, math.max(edge, pad.right), 0),
@@ -88,32 +94,53 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
             height: headerH,
             child: Row(
               children: [
-                Bunny(0, size: narrow ? 36 : 48),
+                if (onStart && showSiteLink)
+                  BackPill(
+                    'All games',
+                    label: 'Back to all games on cyborgshadow.com',
+                    size: btn,
+                    onTap: () {
+                      g.click();
+                      launchUrl(Uri.parse('https://cyborgshadow.com/'), webOnlyWindowName: '_self');
+                    },
+                  )
+                else if (onStart)
+                  Bunny(0, size: narrow ? 36 : 48)
+                else
+                  BackPill('Menu', label: 'Back to menu', size: btn, onTap: g.backToMenu),
                 const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Bunny Bridges',
-                    maxLines: 1,
-                    overflow: TextOverflow.fade,
-                    softWrap: false,
-                    style: fredoka(
-                      narrow ? (w <= 360 ? 24 : 26) : 40,
-                      p.ink,
-                      height: 1.05,
-                    ).copyWith(letterSpacing: -0.5),
+                if (onStart && showSiteLink)
+                  const Spacer()
+                else
+                  // Shrinks to fit beside the Menu button on small phones and with large text.
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Bunny Bridges',
+                        maxLines: 1,
+                        softWrap: false,
+                        style: fredoka(
+                          narrow ? (w <= 360 ? 24 : 26) : 40,
+                          p.ink,
+                          height: 1.05,
+                        ).copyWith(letterSpacing: -0.5),
+                      ),
+                    ),
                   ),
-                ),
+                const SizedBox(width: 8),
                 IcoBtn(
                   g.soundOn ? 'soundOn' : 'soundOff',
                   label: g.soundOn ? 'Mute sound' : 'Turn sound on',
-                  size: narrow ? 40 : 44,
+                  size: btn,
                   onTap: g.toggleSound,
                 ),
                 const SizedBox(width: 10),
                 IcoBtn(
                   'menu',
                   label: g.sheet == Sheet.drawer ? 'Close menu' : 'Open menu',
-                  size: narrow ? 40 : 44,
+                  size: btn,
                   onTap: () {
                     g.click();
                     g.sheet == Sheet.drawer ? g.close() : g.open(Sheet.drawer);
@@ -248,7 +275,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final content = Padding(
       padding: EdgeInsets.fromLTRB(
         math.max(edge, pad.left),
-        hh + (narrow ? 8 : 10),
+        hh + (narrow ? 4 : 10),
         math.max(edge, pad.right),
         math.max(narrow ? 8 : 16, pad.bottom),
       ),
@@ -301,9 +328,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           );
 
     return PopScope(
-      canPop: g.sheet == Sheet.none || g.sheet == Sheet.start,
+      canPop: g.sheet == Sheet.start,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) g.close();
+        if (didPop) return;
+        g.sheet == Sheet.none ? g.backToMenu() : g.close();
       },
       child: Focus(
         autofocus: true,

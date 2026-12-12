@@ -644,6 +644,16 @@ class Game extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Back to the title screen. The puzzle stays as it is (and the clock pauses),
+  /// so Play picks it up again.
+  void backToMenu() {
+    click();
+    sel = -1;
+    sheet = Sheet.start;
+    save();
+    notifyListeners();
+  }
+
   void playPressed() {
     sound.start();
     sound.setMusic(o.music);
